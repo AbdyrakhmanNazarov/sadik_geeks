@@ -1,10 +1,8 @@
 from django.contrib.auth import get_user_model
-
 from rest_framework import generics, permissions
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import (
@@ -16,7 +14,6 @@ from .serializers import (
 User = get_user_model()
 
 
-# 🔐 JWT TOKENS
 def get_tokens_for_user(user):
     refresh = RefreshToken.for_user(user)
     return {
@@ -25,14 +22,12 @@ def get_tokens_for_user(user):
     }
 
 
-# 🟢 REGISTER (ОТКРЫТЫЙ)
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
 
 
-# 🔐 LOGIN (ОТКРЫТЫЙ)
 class LoginView(APIView):
     permission_classes = [AllowAny]
 
@@ -66,7 +61,6 @@ class LoginView(APIView):
         })
 
 
-# 👤 PROFILE (ТОЛЬКО ДЛЯ АВТОРИЗОВАННЫХ)
 class ProfileView(generics.RetrieveAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
@@ -75,7 +69,6 @@ class ProfileView(generics.RetrieveAPIView):
         return self.request.user
 
 
-# ✏️ UPDATE PROFILE (ТОЛЬКО ДЛЯ АВТОРИЗОВАННЫХ)
 class ProfileUpdateView(generics.UpdateAPIView):
     serializer_class = UserUpdateSerializer
     permission_classes = [IsAuthenticated]
@@ -87,7 +80,6 @@ class ProfileUpdateView(generics.UpdateAPIView):
         serializer.save()
 
 
-# 🚪 LOGOUT (JWT BLACKLIST)
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
